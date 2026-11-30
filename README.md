@@ -1,0 +1,2 @@
+# xiaozhi-server-Tuya
+server

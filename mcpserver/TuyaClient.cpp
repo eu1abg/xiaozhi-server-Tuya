@@ -310,8 +310,10 @@ bool TuyaClient::requestToken() {
     String response = http.getString();
     http.end();
 
-    Serial.println("[Tuya] Ответ сервера:");
-    Serial.println(response);
+   // Serial.println("[Tuya] Ответ сервера:");
+   // Serial.println(response);
+
+Serial.println("[Tuya] Ответ сервера получен.");
 
     DynamicJsonDocument doc(2048);
 

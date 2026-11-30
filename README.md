@@ -1,268 +1,199 @@
 # Xiaozhi MCP Tuya ESP32 Server
 
-Автономный MCP-сервер на ESP32 для управления умными устройствами Tuya / Smart Life через голосового помощника Xiaozhi.
+A standalone ESP32-based MCP server for Tuya smart devices with a web interface for device management, configuration and control.
 
-Проект объединяет подключение к Tuya Cloud, WebSocket MCP-клиент и удобную веб-панель управления. Настройки и дополнительные устройства сохраняются в энергонезависимой памяти ESP32.
+The project connects Tuya Smart Life devices to the Xiaozhi AI assistant through the MCP protocol. It also provides a built-in web interface for managing devices, changing settings and monitoring the system.
 
-## Возможности
+## Features
 
-- Подключение ESP32 к Wi-Fi.
-- Соединение с Xiaozhi MCP через WebSocket (`ws://` / `wss://`).
-- Подключение к Tuya Cloud и получение токена авторизации.
-- Управление устройствами Tuya: включение и выключение.
-- Регистрация MCP-инструментов для голосового помощника.
-- Веб-интерфейс для управления устройствами и настройки сервера.
-- Добавление и удаление дополнительных устройств через браузер.
-- Сохранение конфигурации в NVS.
-- Восстановление настроек и списка устройств после перезагрузки.
-- Синхронизация времени через NTP.
-- Доступ к веб-панели по локальному адресу `http://xiaozhi-server.local` при поддержке mDNS.
+- ESP32-based standalone MCP server
+- Integration with Tuya Smart Life / Tuya Cloud
+- Xiaozhi MCP connection over WebSocket
+- Web interface for device management and control
+- Real-time device state retrieval from Tuya Cloud
+- Add and remove additional Tuya devices through the web interface
+- Persistent configuration storage using ESP32 NVS
+- Wi-Fi and Tuya Cloud configuration
+- System information and diagnostic logs
+- mDNS access via `http://xiaozhi-server.local`
 
-## Архитектура проекта
+## Hardware
 
-Проект состоит из нескольких независимых модулей.
+- ESP32 DevKit V1 (ESP32-WROOM-32)
 
-| Модуль | Назначение |
-|---|---|
-| `mcpserver.ino` | Главная программа, инициализация и основной цикл |
-| `TuyaClient` | Авторизация и управление устройствами Tuya Cloud |
-| `WebSocketMCP` | WebSocket-соединение и обработка MCP / JSON-RPC |
-| `WebServerUI` | Веб-панель настройки и управления |
-| `SettingsManager` | Сохранение и загрузка настроек из NVS |
-| `config.h` | Основные параметры конфигурации |
-| `devices.h` | Список заводских устройств |
+## Software
 
-## MCP-инструменты
+- Arduino IDE
+- ESP32 board package
+- Required Arduino libraries used by the project
 
-После подключения к MCP-серверу ESP32 регистрирует три инструмента.
-
-### `system-info`
-
-Возвращает системную информацию ESP32:
-
-- модель микроконтроллера;
-- идентификатор чипа;
-- размер Flash;
-- доступную оперативную память;
-- состояние Wi-Fi;
-- IP-адрес устройства.
-
-### `calculator`
-
-Простой демонстрационный калькулятор. Поддерживает сложение и вычитание целых чисел.
-
-### `tuya_switch`
-
-Инструмент управления устройствами Tuya.
-
-При регистрации формируется список доступных устройств. Xiaozhi получает названия устройств и может включать или выключать их по названию.
-
-Поддерживаются Boolean-свойства устройств, например `switch_1`.
-
-## Веб-панель управления
-
-Веб-интерфейс доступен через браузер в локальной сети.
-
-Адрес:
-
-`http://xiaozhi-server.local`
-
-Также можно использовать IP-адрес ESP32.
-
-Веб-панель содержит пять разделов:
-
-1. **Обзор** — основная информация о сервере.
-2. **Устройства** — список устройств Tuya, просмотр состояний, включение и выключение, добавление и удаление.
-3. **Настройки** — параметры Tuya Cloud, MCP и NTP.
-4. **Система** — информация о системе и перезагрузка ESP32.
-5. **Журнал** — сообщения веб-интерфейса.
-
-Доступ к веб-панели защищён HTTP Basic Authentication.
-
-## Управление устройствами
-
-Предусмотрены два способа добавления устройств.
-
-### 1. Заводской список
-
-Устройства задаются в файле `devices.h`. Они загружаются при запуске контроллера.
-
-### 2. Добавление через веб-панель
-
-Дополнительные устройства можно добавлять и удалять непосредственно через браузер.
-
-Список дополнительных устройств сохраняется в NVS и автоматически восстанавливается после перезагрузки.
-
-Ограничения текущей версии:
-
-- до 20 дополнительных устройств в NVS;
-- до 20 устройств в общем рабочем списке `TuyaClient`.
-
-  TuyaClient.h    MAX_DEVICES = 20.
-  SettingsManager MAX_SAVED_DEVICES = 20.
-
-Заводские устройства защищены от удаления через веб-панель.
-
-## Хранение настроек
-
-Для хранения используется встроенная энергонезависимая память ESP32 — NVS через библиотеку `Preferences`.
-
-Сохраняются:
-
-- Tuya Access ID и Access Secret;
-- адрес Tuya Cloud;
-- MCP Endpoint;
-- параметры NTP;
-- интервал обновления состояний устройств;
-- список дополнительных устройств.
-
-После перезагрузки настройки автоматически загружаются из памяти.
-
-**Важно:** NVS в этой реализации не является зашифрованным хранилищем. Не рассматривайте сохранённые ключи и пароли как защищённые от физического доступа к устройству.
-
-## Структура репозитория
+## Project Structure
 
 ```text
-xiaozhi-mcp-tuya-esp32/
+xiaozhi-server-Tuya/
+│
+├── mcpserver.ino
+├── config.h
+├── devices.h
+│
+├── TuyaClient.h
+├── TuyaClient.cpp
+│
+├── WebSocketMCP.h
+├── WebSocketMCP.cpp
+│
+├── WebServerUI.h
+├── WebServerUI.cpp
+│
+├── SettingsManager.h
+├── SettingsManager.cpp
 │
 ├── README.md
-│
-└── mcpserver/
-    ├── mcpserver.ino
-    ├── config.h
-    ├── devices.h
-    │
-    ├── TuyaClient.cpp
-    ├── TuyaClient.h
-    │
-    ├── SettingsManager.cpp
-    ├── SettingsManager.h
-    │
-    ├── WebServerUI.cpp
-    ├── WebServerUI.h
-    │
-    ├── WebSocketMCP.cpp
-    └── WebSocketMCP.h
+└── LICENSE
 ```
 
-## Требования к оборудованию и программному обеспечению
+## Device Limits
 
-- **Микроконтроллер:** ESP32 DevKit V1 (ESP32-WROOM-32).
-- **Среда разработки:** Arduino IDE.
-- Установленный пакет плат ESP32.
-- Учётная запись Tuya Cloud с Access ID и Access Secret.
-- Настроенный MCP Endpoint Xiaozhi.
-- Устройства Tuya / Smart Life с поддержкой соответствующего Boolean-свойства.
+Current project limits:
 
-## Используемые библиотеки
+- Up to **20 additional devices** stored in ESP32 NVS.
+- Up to **20 devices** in the `TuyaClient` runtime device list.
 
-Для сборки необходимы:
+These limits are defined in the source code:
 
-- `ArduinoJson`
-- `WebSockets` (WebSocketsClient, Markus Sattler)
-- `ESP32 Arduino Core` — Wi-Fi, Preferences, WebServer, HTTPClient, WiFiClientSecure, ESPmDNS.
+| File | Constant | Value |
+|---|---|---:|
+| `TuyaClient.h` | `MAX_DEVICES` | 20 |
+| `SettingsManager.h` | `MAX_SAVED_DEVICES` | 20 |
 
-Остальные системные компоненты входят в пакет плат ESP32.
+The runtime device list has a total capacity of 20 devices. Factory-configured devices and additional devices share this capacity.
 
-Версии библиотек и пакета ESP32 будут указаны после проверки фактической среды сборки.
+The actual number of devices available through Tuya Cloud may also depend on the Tuya account, cloud project and subscription limits.
 
-## Установка и настройка
+## Configuration
 
-### 1. Подготовка Arduino IDE
+Before uploading the firmware, open `config.h` and enter your own settings.
 
-Установите Arduino IDE и пакет плат ESP32.
+Main configuration parameters:
 
-Установите необходимые сторонние библиотеки через Library Manager.
+| Parameter | Description |
+|---|---|
+| `WIFI_SSID` | Wi-Fi network name |
+| `WIFI_PASS` | Wi-Fi password |
+| `MCP_ENDPOINT` | Xiaozhi MCP WebSocket endpoint, including its token |
+| `TUYA_ACCESS_ID` | Tuya Cloud Access ID |
+| `TUYA_ACCESS_SECRET` | Tuya Cloud Access Secret |
+| `TUYA_SERVER_URL` | Tuya Cloud API endpoint |
+| `WEB_UI_USER` | Web interface username |
+| `WEB_UI_PASSWORD` | Web interface password |
 
-### 2. Подготовка проекта
+The default web interface credentials are:
 
-Скачайте репозиторий и откройте файл `mcpserver.ino` из папки `mcpserver`.
-
-### 3. Настройка `config.h`
-
-Укажите собственные параметры Wi-Fi и начальные настройки Tuya и MCP.
-
-Пример:
-
-```cpp
-#define WIFI_SSID       "YOUR_WIFI_NAME"
-#define WIFI_PASS       "YOUR_WIFI_PASSWORD"
-
-#define TUYA_ACCESS_ID      "YOUR_TUYA_ACCESS_ID"
-#define TUYA_ACCESS_SECRET  "YOUR_TUYA_ACCESS_SECRET"
-#define TUYA_SERVER_URL     "https://openapi.tuyaeu.com"
-
-#define MCP_ENDPOINT    "YOUR_MCP_WEBSOCKET_ENDPOINT"
-
-#define WEB_UI_USER     "YOUR_ADMIN_LOGIN"
-#define WEB_UI_PASSWORD "YOUR_STRONG_PASSWORD"
+```text
+Username: admin
+Password: admin
 ```
 
-Не публикуйте реальные пароли, ключи и токены в открытом репозитории.
+You can change these values in `config.h` if required.
 
-Обязательно замените стандартные данные доступа к веб-панели на собственные логин и сложный пароль.
+**Important:** Do not publish your real Wi-Fi credentials, Tuya keys, MCP endpoint or other personal access information in a public repository.
 
-### 4. Настройка устройств
+## Adding Tuya Devices
 
-При необходимости добавьте заводские устройства в `devices.h`.
+Factory-configured devices are defined in `devices.h`.
 
-Пример:
+Example:
 
 ```cpp
 static const TuyaDeviceConfig TUYA_DEVICES[] = {
-    {"Обогреватель", "YOUR_DEVICE_ID", "switch_1"},
-    {"Подсветка", "YOUR_DEVICE_ID", "switch_1"},
+    {"Living room light", "YOUR_DEVICE_ID", "switch_1"},
+    {"Heater", "YOUR_DEVICE_ID", "switch_1"}
 };
 ```
 
-Дополнительные устройства можно добавить позднее через веб-панель.
+Additional devices can be added and removed through the web interface.
 
-### 5. Выбор платы и настройка памяти
+Additional device information is stored in ESP32 NVS and remains available after reboot.
 
-В Arduino IDE выберите:
+## Web Interface
 
-- **Board:** ESP32 Dev Module (для ESP32 DevKit V1).
-- **Partition Scheme:** Huge APP (No OTA) или другую схему с увеличенным размером раздела APP.
+The built-in web interface provides the following sections:
 
-<font color="red">**ВАЖНО!**</font>
+- **Overview** — general system information.
+- **Devices** — device list and ON/OFF control.
+- **Settings** — Tuya, MCP and system configuration.
+- **System** — ESP32 information.
+- **Logs** — diagnostic messages.
 
-**Для этого проекта обязательно требуется увеличить размер раздела памяти, выделенного под скетч. Стандартного раздела APP недостаточно для загрузки прошивки.**
+The interface uses HTTP on port 80.
 
-В ходе разработки размер скетча составлял приблизительно **1,33 МБ**, поэтому необходимо использовать схему разделов с достаточным объёмом памяти для приложения.
+After connecting to the local network, open:
 
-Рекомендуемая настройка — **Huge APP (No OTA)**.
+```text
+http://xiaozhi-server.local
+```
 
-Обратите внимание: схема Huge APP обычно отключает возможность OTA-обновления прошивки. В таком случае загрузка обновлений выполняется через USB.
+If mDNS is unavailable, use the ESP32 IP address shown in the Serial Monitor or your router.
 
-### 6. Компиляция и загрузка
+## MCP Tools
 
-Откройте `mcpserver.ino`, выберите плату и COM-порт, выполните компиляцию и загрузите прошивку.
+The server provides MCP tools for Xiaozhi:
 
-После запуска откройте Serial Monitor со скоростью 115200 бод.
+### system-info
+Returns ESP32 system information, including chip information, flash memory, free heap and network status.
 
-### 7. Доступ к веб-панели
+### calculator
+Performs basic integer addition and subtraction.
 
-После подключения ESP32 к Wi-Fi откройте:
+### tuya_switch
+Controls Boolean Tuya device properties, such as `switch_1`.
 
-`http://xiaozhi-server.local`
+## Memory and Partition Settings
 
-Если mDNS недоступен, используйте IP-адрес, отображаемый в Serial Monitor.
+**Important: Increase the application partition size before compiling the project.**
 
-## Безопасность
+The standard ESP32 application partition may be too small for this firmware.
 
-- Используйте собственные пароли и ключи.
-- Не загружайте `config.h` с реальными секретами в публичный репозиторий.
-- Не открывайте порт веб-панели в Интернет.
-- Веб-панель использует обычный HTTP, а не HTTPS. Basic Authentication не шифрует передаваемые данные.
-- NVS не обеспечивает шифрование сохранённых настроек в текущей реализации.
-- Для безопасного использования рекомендуется ограничить доступ к устройству локальной сетью.
+In Arduino IDE, select:
 
-## Статус проекта
+- Board: ESP32 Dev Module
+- Partition Scheme: **Huge APP (No OTA)**
 
-Проект собран и проверен автором на ESP32 DevKit V1.
+The project firmware requires approximately 1.33 MB of application space, so the standard partition may produce a compilation error.
 
-Основные функции — подключение к Tuya Cloud, MCP-соединение, управление устройствами и веб-панель — работают.
+The Huge APP partition provides more space for the application but generally disables OTA updates. Firmware updates can be performed through USB.
 
-## Лицензия
+## Installation
 
-Лицензия проекта будет указана перед публикацией репозитория.
+1. Install Arduino IDE.
+2. Install the ESP32 board package.
+3. Install the required libraries.
+4. Download or clone this repository.
+5. Open `mcpserver.ino`.
+6. Configure `config.h` with your own credentials and settings.
+7. Select ESP32 Dev Module.
+8. Select Huge APP (No OTA) partition scheme.
+9. Connect the ESP32 using USB.
+10. Compile and upload the firmware.
+
+After uploading, open the Serial Monitor at **115200 baud**.
+
+## Security Notes
+
+- The web interface uses HTTP Basic Authentication.
+- The web interface communicates over ordinary HTTP, not HTTPS. Authentication credentials are therefore not encrypted in transit.
+- The default web credentials are `admin/admin`. Change them in `config.h` if you want different credentials.
+- Do not expose the web interface directly to the public Internet.
+- Tuya and MCP credentials are configured by the user.
+- ESP32 NVS is not an encrypted secret vault.
+- Avoid sharing diagnostic logs containing sensitive information.
+
+## License
+
+This project is distributed under the MIT License. See the `LICENSE` file for details.
+
+## Project Status
+
+This project is functional and intended for ESP32 users who want to integrate Tuya Smart Life devices with the Xiaozhi AI assistant using MCP.
+
+Contributions, suggestions and improvements are welcome.

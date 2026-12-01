@@ -6,7 +6,7 @@ The project connects Tuya Smart Life devices to the Xiaozhi AI assistant through
 
 ## Features
 
-- ESP32-based standalone MCP server
+- ESP32-based standalone MCP server.(the core 3.3.13)
 - Integration with Tuya Smart Life / Tuya Cloud
 - Xiaozhi MCP connection over WebSocket
 - Web interface for device management and control
